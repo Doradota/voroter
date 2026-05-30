@@ -1,0 +1,972 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Voroter Corporation</title>
+
+<style>
+:root{
+    --bg:#0f1720;
+    --surface:#17212b;
+    --surface2:#242f3d;
+    --text:#e9edf0;
+    --text2:#9fb0c0;
+    --accent:#3390ec;
+    --border:#2d3b4d;
+    --message-in:#1f2c3a;
+    --message-out:#2b5278;
+    --warning:#ff9800;
+}
+
+body[data-theme="light"]{
+    --bg:#f4f6f8;
+    --surface:#ffffff;
+    --surface2:#eef1f5;
+    --text:#111;
+    --text2:#666;
+    --accent:#3390ec;
+    --border:#d7dde5;
+    --message-in:#fff;
+    --message-out:#dcf8c6;
+}
+
+body[data-theme="black"]{
+    --bg:#000;
+    --surface:#111;
+    --surface2:#181818;
+    --text:#fff;
+    --text2:#999;
+    --accent:#3390ec;
+    --border:#222;
+    --message-in:#181818;
+    --message-out:#1f3a52;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+    transition:.3s;
+}
+
+.particles{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:-1;
+}
+
+.particle{
+    position:absolute;
+    border-radius:50%;
+    opacity:.4;
+    animation:float linear infinite;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(100vh);
+    }
+    to{
+        transform:translateY(-120vh);
+    }
+}
+
+.auth-screen{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.auth-box{
+    width:100%;
+    max-width:420px;
+    background:rgba(20,30,40,.75);
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(24px);
+    padding:30px;
+    border-radius:28px;
+    box-shadow:0 0 50px rgba(0,0,0,.4);
+}
+
+.logo{
+    font-size:34px;
+    font-weight:bold;
+    text-align:center;
+    margin-bottom:10px;
+    color:white;
+    text-shadow:0 0 20px #3390ec;
+}
+
+.subtitle{
+    text-align:center;
+    color:var(--text2);
+    margin-bottom:25px;
+}
+
+.warning{
+    background:rgba(255,152,0,.15);
+    border:1px solid var(--warning);
+    color:#ffcc80;
+    padding:12px;
+    border-radius:14px;
+    margin-bottom:18px;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:var(--surface2);
+    color:var(--text);
+    margin-bottom:14px;
+    outline:none;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+}
+
+.main-btn{
+    width:100%;
+    padding:15px;
+    border-radius:16px;
+    background:linear-gradient(45deg,#3390ec,#5ba8ff);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    transition:.25s;
+}
+
+.main-btn:hover{
+    transform:scale(1.02);
+}
+
+.selector{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.option{
+    flex:1;
+    padding:12px;
+    text-align:center;
+    border-radius:14px;
+    background:var(--surface2);
+    border:2px solid transparent;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.option.active{
+    border-color:var(--accent);
+}
+
+.app{
+    width:100%;
+    height:100vh;
+    display:none;
+}
+
+.app.desktop{
+    max-width:900px;
+    margin:auto;
+    height:90vh;
+    margin-top:5vh;
+    border-radius:24px;
+    overflow:hidden;
+    border:1px solid var(--border);
+}
+
+.layout{
+    display:flex;
+    height:100%;
+}
+
+.sidebar{
+    width:340px;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+}
+
+.header{
+    padding:18px;
+    font-size:20px;
+    font-weight:bold;
+    border-bottom:1px solid var(--border);
+}
+
+.tabs{
+    display:flex;
+}
+
+.tab{
+    flex:1;
+    padding:14px;
+    background:none;
+    color:var(--text2);
+}
+
+.tab.active{
+    color:var(--accent);
+    border-bottom:2px solid var(--accent);
+}
+
+.search{
+    padding:12px;
+}
+
+.search input{
+    margin:0;
+}
+
+.chat-list{
+    flex:1;
+    overflow:auto;
+}
+
+.chat-item{
+    display:flex;
+    gap:12px;
+    padding:14px;
+    cursor:pointer;
+    transition:.2s;
+    border-bottom:1px solid rgba(255,255,255,.03);
+}
+
+.chat-item:hover{
+    background:rgba(255,255,255,.03);
+}
+
+.avatar{
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    background:linear-gradient(45deg,#3390ec,#5ba8ff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-weight:bold;
+    flex-shrink:0;
+}
+
+.avatar.support{
+    background:linear-gradient(45deg,#00c853,#64dd17);
+}
+
+.avatar.ai{
+    background:linear-gradient(45deg,#9c27b0,#6a1b9a);
+}
+
+.chat-info{
+    flex:1;
+}
+
+.chat-name{
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+.chat-last{
+    color:var(--text2);
+    font-size:14px;
+}
+
+.content{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg);
+}
+
+.chat-header{
+    padding:16px;
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+}
+
+.messages{
+    flex:1;
+    overflow:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.message{
+    max-width:70%;
+    padding:12px 15px;
+    border-radius:18px;
+    line-height:1.4;
+}
+
+.in{
+    background:var(--message-in);
+    align-self:flex-start;
+}
+
+.out{
+    background:var(--message-out);
+    align-self:flex-end;
+}
+
+.send{
+    display:flex;
+    padding:14px;
+    gap:10px;
+    border-top:1px solid var(--border);
+    background:var(--surface);
+}
+
+.send input{
+    margin:0;
+}
+
+.send button{
+    width:55px;
+    border-radius:14px;
+    background:var(--accent);
+    color:white;
+    font-size:20px;
+}
+
+.contacts{
+    display:none;
+    overflow:auto;
+}
+
+.contact-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px;
+    border-bottom:1px solid rgba(255,255,255,.04);
+}
+
+.add-btn{
+    padding:8px 14px;
+    border-radius:10px;
+    background:var(--accent);
+    color:white;
+}
+
+.theme-box{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.theme{
+    flex:1;
+    height:50px;
+    border-radius:14px;
+    border:2px solid transparent;
+    cursor:pointer;
+}
+
+.theme.active{
+    border-color:white;
+}
+
+.light-theme{
+    background:#fff;
+}
+
+.dark-theme{
+    background:#1f2c3a;
+}
+
+.black-theme{
+    background:#000;
+}
+
+@media(max-width:700px){
+    .sidebar{
+        width:100%;
+    }
+
+    .content{
+        display:none;
+    }
+
+    .content.mobile-open{
+        display:flex;
+        position:absolute;
+        inset:0;
+        z-index:10;
+    }
+}
+</style>
+</head>
+
+<body data-theme="dark">
+
+<div class="particles" id="particles"></div>
+
+<div class="auth-screen" id="authScreen">
+    <div class="auth-box">
+
+        <div class="logo">Voroter</div>
+        <div class="subtitle">Corporation Messenger</div>
+
+        <div class="warning">
+            ⚙️ Приложение находится в разработке.
+            Подтверждение по номеру / почте временно не требуется.
+        </div>
+
+        <div class="selector">
+            <div class="option active" data-device="phone">📱 Телефон</div>
+            <div class="option" data-device="desktop">💻 Компьютер</div>
+        </div>
+
+        <div class="theme-box">
+            <div class="theme light-theme" data-theme="light"></div>
+            <div class="theme dark-theme active" data-theme="dark"></div>
+            <div class="theme black-theme" data-theme="black"></div>
+        </div>
+
+        <input type="text" id="nameInput" placeholder="Ваше имя">
+        <input type="text" id="loginInput" placeholder="Логин">
+
+        <button class="main-btn" id="loginBtn">
+            Войти
+        </button>
+
+    </div>
+</div>
+
+<div class="app phone" id="app">
+
+    <div class="layout">
+
+        <div class="sidebar">
+
+            <div class="header">
+                Voroter
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" id="chatTab">💬 Личные чаты</button>
+                <button class="tab" id="contactsTab">🔍 Найти новое</button>
+            </div>
+
+            <div class="search" id="searchBox">
+                <input type="text" placeholder="Ищите друзей, проверьте свои контакты..." id="searchInput">
+            </div>
+
+            <div class="chat-list" id="chatList"></div>
+
+            <div class="contacts" id="contactsList"></div>
+
+        </div>
+
+        <div class="content" id="content">
+
+            <div class="chat-header" id="chatHeader">
+                Выберите чат
+            </div>
+
+            <div class="messages" id="messages"></div>
+
+            <div class="send">
+                <input type="text" placeholder="Сообщение..." id="messageInput">
+                <button id="sendBtn">➤</button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "voroter_chats";
+const USER_KEY = "voroter_user";
+const DEVICE_KEY = "voroter_device";
+const THEME_KEY = "voroter_theme";
+
+const globalContacts = [
+{
+    id:"support_voroter",
+    name:"Поддержка Voroter",
+    avatar:"V",
+    support:true
+},
+{
+    id:"chat_ai",
+    name:"Chat AI",
+    avatar:"AI",
+    isAi:true
+},
+{
+    id:"alex",
+    name:"Александр Воронов",
+    avatar:"A"
+},
+{
+    id:"elena",
+    name:"Елена Смирнова",
+    avatar:"E"
+},
+{
+    id:"tech",
+    name:"Voroter Tech",
+    avatar:"T"
+}
+];
+
+let chats = [];
+let currentChat = null;
+let currentDevice = "phone";
+let currentTheme = "dark";
+
+function createParticles(){
+    const container = document.getElementById("particles");
+
+    for(let i=0;i<30;i++){
+        const p = document.createElement("div");
+        p.className = "particle";
+
+        const size = 3 + Math.random()*8;
+
+        p.style.width = size+"px";
+        p.style.height = size+"px";
+        p.style.left = Math.random()*100+"vw";
+
+        p.style.background = [
+            "#3390ec",
+            "#ffffff",
+            "#5ba8ff",
+            "#00e676"
+        ][Math.floor(Math.random()*4)];
+
+        p.style.animationDuration = (10+Math.random()*18)+"s";
+
+        container.appendChild(p);
+    }
+}
+
+createParticles();
+
+function saveChats(){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
+}
+
+function loadChats(){
+    const data = localStorage.getItem(STORAGE_KEY);
+
+    if(data){
+        chats = JSON.parse(data);
+    }else{
+        chats = [
+            {
+                id:"support_voroter",
+                name:"Поддержка Voroter",
+                avatar:"V",
+                support:true,
+                messages:[
+                    {
+                        text:"Здравствуйте! Чем можем помочь?",
+                        type:"in"
+                    }
+                ]
+            }
+        ];
+    }
+}
+
+function renderChats(){
+    const list = document.getElementById("chatList");
+    list.innerHTML = "";
+
+    chats.forEach(chat=>{
+
+        const div = document.createElement("div");
+        div.className = "chat-item";
+
+        const last = chat.messages[chat.messages.length-1];
+
+        div.innerHTML = `
+            <div class="avatar ${chat.support ? 'support':''} ${chat.isAi ? 'ai':''}">
+                ${chat.avatar}
+            </div>
+
+            <div class="chat-info">
+                <div class="chat-name">${chat.name}</div>
+                <div class="chat-last">${last ? last.text : ''}</div>
+            </div>
+        `;
+
+        div.onclick = ()=>{
+            openChat(chat.id);
+        };
+
+        list.appendChild(div);
+
+    });
+}
+
+function openChat(id){
+
+    currentChat = chats.find(c=>c.id===id);
+
+    document.getElementById("chatHeader").innerText = currentChat.name;
+
+    renderMessages();
+
+    if(window.innerWidth < 700){
+        document.getElementById("content")
+        .classList.add("mobile-open");
+    }
+}
+
+function renderMessages(){
+
+    const box = document.getElementById("messages");
+    box.innerHTML = "";
+
+    currentChat.messages.forEach(m=>{
+
+        const div = document.createElement("div");
+
+        div.className = "message "+m.type;
+
+        div.innerText = m.text;
+
+        box.appendChild(div);
+
+    });
+
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage(){
+
+    if(!currentChat)return;
+
+    const input = document.getElementById("messageInput");
+
+    const text = input.value.trim();
+
+    if(!text)return;
+
+    currentChat.messages.push({
+        text,
+        type:"out"
+    });
+
+    renderMessages();
+
+    saveChats();
+
+    input.value = "";
+
+    setTimeout(()=>{
+
+        let response = "Сообщение получено.";
+
+        if(currentChat.support){
+            response = "🎫 Ваш запрос зарегистрирован в системе Voroter.";
+        }
+
+        if(currentChat.isAi){
+            response = generateAiResponse(text);
+        }
+
+        currentChat.messages.push({
+            text:response,
+            type:"in"
+        });
+
+        renderMessages();
+
+        renderChats();
+
+        saveChats();
+
+    },1000);
+}
+
+function generateAiResponse(text){
+
+    const t = text.toLowerCase().trim();
+
+    if(t.includes("привет")){
+        return "👋 Привет! Я Chat AI.";
+    }
+
+    if(t.includes("как дела")){
+        return "🤖 Отлично! Системы Voroter работают стабильно.";
+    }
+
+    if(t.includes("погода")){
+        return "☁️ Сейчас сложно определить погоду без интернета.";
+    }
+
+    if(t.includes("шутка")){
+        return "😂 Почему программисты любят ночь? Потому что баги не видно.";
+    }
+
+    if(
+        t.includes("что такое voroter")
+        || (t.includes("voroter") && t.includes("что"))
+    ){
+        return "🏢 Voroter Corporation — это технологическая компания и цифровая экосистема с корпоративным мессенджером, AI и внутренними сервисами.";
+    }
+
+    if(
+        t.includes("костя") && t.includes("шинников")
+    ){
+        return "📚 Костя Шинников — выдуманный мужчина из легенд АВА КРОВ ЛОГОВО.";
+    }
+
+    const random = [
+        "Интересный вопрос.",
+        "Продолжайте.",
+        "Я анализирую запрос.",
+        "Система Voroter активна.",
+        "Можете уточнить?",
+        "Хорошо."
+    ];
+
+    return random[Math.floor(Math.random()*random.length)];
+}
+
+document.getElementById("sendBtn")
+.onclick = sendMessage;
+
+document.getElementById("messageInput")
+.addEventListener("keypress",e=>{
+    if(e.key==="Enter"){
+        sendMessage();
+    }
+});
+
+function renderContacts(){
+
+    const box = document.getElementById("contactsList");
+
+    box.innerHTML = "";
+
+    globalContacts.forEach(c=>{
+
+        if(chats.find(x=>x.id===c.id))return;
+
+        const div = document.createElement("div");
+
+        div.className = "contact-item";
+
+        div.innerHTML = `
+            <div style="display:flex;gap:12px;align-items:center;">
+                <div class="avatar ${c.support?'support':''} ${c.isAi?'ai':''}">
+                    ${c.avatar}
+                </div>
+                <div>${c.name}</div>
+            </div>
+
+            <button class="add-btn">
+                Добавить
+            </button>
+        `;
+
+        div.querySelector("button")
+        .onclick = ()=>{
+
+            chats.push({
+                ...c,
+                messages:[
+                    {
+                        text:c.isAi
+                        ? "🤖 Здравствуйте! Я Chat AI. Чем могу помочь?"
+                        : "Здравствуйте!"
+                        ,
+                        type:"in"
+                    }
+                ]
+            });
+
+            saveChats();
+
+            renderChats();
+
+            renderContacts();
+
+            setActiveTab("chats");
+        };
+
+        box.appendChild(div);
+
+    });
+}
+
+function setActiveTab(tab){
+
+    const chatTab = document.getElementById("chatTab");
+    const contactsTab = document.getElementById("contactsTab");
+
+    const chatList = document.getElementById("chatList");
+    const contacts = document.getElementById("contactsList");
+    const search = document.getElementById("searchBox");
+
+    if(tab==="chats"){
+
+        chatTab.classList.add("active");
+        contactsTab.classList.remove("active");
+
+        chatList.style.display = "block";
+        contacts.style.display = "none";
+        search.style.display = "block";
+
+    }else{
+
+        contactsTab.classList.add("active");
+        chatTab.classList.remove("active");
+
+        chatList.style.display = "none";
+        contacts.style.display = "block";
+        search.style.display = "none";
+    }
+}
+
+document.getElementById("chatTab")
+.onclick = ()=>setActiveTab("chats");
+
+document.getElementById("contactsTab")
+.onclick = ()=>setActiveTab("contacts");
+
+document.querySelectorAll(".option")
+.forEach(el=>{
+    el.onclick = ()=>{
+
+        document.querySelectorAll(".option")
+        .forEach(x=>x.classList.remove("active"));
+
+        el.classList.add("active");
+
+        currentDevice = el.dataset.device;
+    };
+});
+
+document.querySelectorAll(".theme")
+.forEach(el=>{
+    el.onclick = ()=>{
+
+        document.querySelectorAll(".theme")
+        .forEach(x=>x.classList.remove("active"));
+
+        el.classList.add("active");
+
+        currentTheme = el.dataset.theme;
+
+        document.body.setAttribute(
+            "data-theme",
+            currentTheme
+        );
+    };
+});
+
+document.getElementById("loginBtn")
+.onclick = ()=>{
+
+    const name = document.getElementById("nameInput").value.trim();
+
+    const login = document.getElementById("loginInput").value.trim();
+
+    if(!name || !login){
+        alert("Заполните поля");
+        return;
+    }
+
+    localStorage.setItem(USER_KEY,JSON.stringify({
+        name,
+        login
+    }));
+
+    localStorage.setItem(DEVICE_KEY,currentDevice);
+
+    localStorage.setItem(THEME_KEY,currentTheme);
+
+    showApp();
+};
+
+function showApp(){
+
+    document.getElementById("authScreen")
+    .style.display = "none";
+
+    const app = document.getElementById("app");
+
+    app.style.display = "block";
+
+    app.className = "app "+currentDevice;
+}
+
+function checkAuth(){
+
+    const user = localStorage.getItem(USER_KEY);
+
+    const device = localStorage.getItem(DEVICE_KEY);
+
+    const theme = localStorage.getItem(THEME_KEY);
+
+    if(theme){
+        currentTheme = theme;
+        document.body.setAttribute("data-theme",theme);
+    }
+
+    if(device){
+        currentDevice = device;
+    }
+
+    if(user){
+        showApp();
+    }
+}
+
+document.getElementById("searchInput")
+.addEventListener("input",e=>{
+
+    const val = e.target.value.toLowerCase();
+
+    document.querySelectorAll(".chat-item")
+    .forEach(el=>{
+
+        const text = el.innerText.toLowerCase();
+
+        el.style.display = text.includes(val)
+        ? "flex"
+        : "none";
+    });
+});
+
+loadChats();
+
+renderChats();
+
+renderContacts();
+
+checkAuth();
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Voroter Chat</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f1720;
+    color:white;
+}
+
+.login{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.box{
+    width:300px;
+    background:#17212b;
+    padding:20px;
+    border-radius:12px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#3390ec;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+.chat{
+    display:none;
+    height:100vh;
+    flex-direction:column;
+}
+
+.messages{
+    flex:1;
+    overflow:auto;
+    padding:10px;
+}
+
+.msg{
+    background:#1f2c3a;
+    margin:5px 0;
+    padding:8px;
+    border-radius:8px;
+}
+
+.bottom{
+    display:flex;
+    padding:10px;
+    background:#17212b;
+}
+
+.bottom input{
+    flex:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login" id="login">
+    <div class="box">
+        <h3>Вход</h3>
+        <input id="name" placeholder="Имя">
+        <button onclick="enter()">Войти</button>
+    </div>
+</div>
+
+<div class="chat" id="chat">
+    <div class="messages" id="messages"></div>
+
+    <div class="bottom">
+        <input id="text" placeholder="Сообщение">
+        <button onclick="send()">➤</button>
+    </div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+/* 🔥 ВСТАВЬ СЮДА СВОЙ CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyAkPgIRV9NCWuxHn-TDWobPsB9e-qJHYcQ",
+  authDomain: "voroter-corporation-messenger.firebaseapp.com",
+  projectId: "voroter-corporation-messenger",
+  appId: "1:378654142869:web:2b0b12eacecc8a5643469c"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let username = "";
+
+/* ===== ВХОД ===== */
+window.enter = function(){
+    username = document.getElementById("name").value;
+    if(!username) return;
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("chat").style.display = "flex";
+
+    listenMessages();
+}
+
+/* ===== ОТПРАВКА ===== */
+window.send = async function(){
+    const text = document.getElementById("text").value;
+    if(!text) return;
+
+    await addDoc(collection(db, "messages"), {
+        name: username,
+        text: text,
+        time: Date.now()
+    });
+
+    document.getElementById("text").value = "";
+}
+
+/* ===== REALTIME ЧАТ ===== */
+function listenMessages(){
+    const q = query(collection(db, "messages"), orderBy("time"));
+
+    onSnapshot(q, (snapshot)=>{
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+
+        snapshot.forEach(doc=>{
+            const m = doc.data();
+
+            const div = document.createElement("div");
+            div.className = "msg";
+            div.innerText = `${m.name}: ${m.text}`;
+
+            box.appendChild(div);
+        });
+
+        box.scrollTop = box.scrollHeight;
+    });
+}
+
+</script>
+
+</body>
+</html>
